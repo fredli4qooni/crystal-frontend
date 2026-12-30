@@ -38,10 +38,16 @@ describe("LoginPage", () => {
   it("menampilkan pesan galat saat login ditolak server (401)", async () => {
     const user = userEvent.setup();
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-      new Response(JSON.stringify({ error: "Email atau kata sandi tidak sesuai." }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      }),
+      new Response(
+        JSON.stringify({
+          error: "Unauthorized",
+          message: "Email atau kata sandi tidak sesuai.",
+        }),
+        {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        },
+      ),
     );
 
     renderLogin();

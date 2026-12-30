@@ -112,8 +112,8 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   if (!response.ok) {
     const obj = payload as { error?: string; message?: string } | null;
     const message =
-      obj?.error ||
       obj?.message ||
+      obj?.error ||
       `Permintaan gagal dengan kode status ${response.status}.`;
     if (response.status === 401 && !opts.skipAuthRedirect && onUnauthorized) {
       onUnauthorized();
