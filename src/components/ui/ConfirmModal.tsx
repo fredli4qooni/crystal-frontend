@@ -85,7 +85,7 @@ export function ConfirmModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65"
       onClick={(e) => {
         if (e.target === e.currentTarget && !busy) {
           onClose();
@@ -98,8 +98,8 @@ export function ConfirmModal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descId}
-        className="w-full max-w-lg panel-surface p-6 space-y-4"
-        style={{ boxShadow: "var(--shadow-overlay)" }}
+        className="w-full max-w-lg panel-glow p-6 space-y-4"
+        style={{ boxShadow: "var(--glow-card-shadow), var(--shadow-overlay)" }}
       >
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
@@ -113,7 +113,7 @@ export function ConfirmModal({
             onClick={onClose}
             disabled={busy}
             aria-label="Tutup dialog"
-            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[6px] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[8px] border border-[var(--border-control)] bg-[var(--bg-muted-shell)] text-[var(--text-heading)] hover:bg-[var(--bg-subtle)]"
           >
             <IconClose className="w-5 h-5" />
           </button>
@@ -121,7 +121,7 @@ export function ConfirmModal({
 
         {children && <div className="space-y-3">{children}</div>}
 
-        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-2 border-t border-[var(--border-subtle)]">
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
           <button type="button" onClick={onClose} disabled={busy} className="btn-secondary">
             {cancelLabel}
           </button>

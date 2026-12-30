@@ -63,12 +63,12 @@ export function StatusBadge({ value, label }: StatusBadgeProps) {
     review: "bg-[var(--risk-review-bg)] text-[var(--risk-review)] border-[var(--risk-review)]",
     reject: "bg-[var(--risk-reject-bg)] text-[var(--risk-reject)] border-[var(--risk-reject)]",
     brand: "bg-[var(--brand-tint)] text-[var(--brand)] border-[var(--brand)]",
-    neutral: "bg-[var(--bg-subtle)] text-[var(--text-primary)] border-[var(--border-control)]",
+    neutral: "bg-[var(--bg-muted-shell)] text-[var(--text-heading)] border-[var(--border-control)]",
   };
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold border rounded-[6px] whitespace-nowrap leading-none ${toneStyles[resolved.tone]}`}
+      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border rounded-[24px] whitespace-nowrap leading-none ${toneStyles[resolved.tone]}`}
     >
       {resolved.tone === "approve" && <IconCheck className="w-3.5 h-3.5 shrink-0" />}
       {resolved.tone === "review" && <IconAlert className="w-3.5 h-3.5 shrink-0" />}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { ShapContributionChart } from "../components/charts/ShapContributionChart";
 import { IconCheck, IconRefresh } from "../components/icons/CrystalIcons";
+import { Pagination } from "../components/ui/Pagination";
 import { StateNotice } from "../components/ui/StateNotice";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { useAuth } from "../context/AuthContext";
@@ -26,6 +27,8 @@ export function AppealsPage() {
   const [appeals, setAppeals] = useState<Appeal[]>([]);
   const [applications, setApplications] = useState<CreditApplication[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [appealsPage, setAppealsPage] = useState(1);
+  const [appealsPageSize, setAppealsPageSize] = useState(5);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,12 +46,13 @@ export function AppealsPage() {
       setError(null);
       try {
         const [appealRes, appRes] = await Promise.all([
-          api.listAppeals(statusFilter, 50, signal),
+          api.listAppeals(statusFilter, 100, signal),
           api.listApplications(100, signal).catch(() => ({ items: [] })),
         ]);
         const list = appealRes.items ?? [];
         setAppeals(list);
         setApplications(appRes.items ?? []);
+        setAppealsPage(1);
         setSelectedId((prev) =>
           prev && list.some((a) => a.id === prev) ? prev : (list[0]?.id ?? null),
         );
@@ -79,6 +83,11 @@ export function AppealsPage() {
     }
     return map;
   }, [applications]);
+
+  const paginatedAppeals = useMemo(() => {
+    const start = (appealsPage - 1) * appealsPageSize;
+    return appeals.slice(start, start + appealsPageSize);
+  }, [appeals, appealsPage, appealsPageSize]);
 
   const selectedAppeal = appeals.find((a) => a.id === selectedId) ?? null;
   const relatedApp = selectedAppeal ? appById.get(selectedAppeal.application_id) : undefined;
@@ -146,10 +155,10 @@ export function AppealsPage() {
               setDecideSuccess(null);
               setDecideError(null);
             }}
-            className={`min-h-[44px] px-4 rounded-[6px] text-sm font-medium border transition-colors ${
+            className={`min-h-[44px] px-4 rounded-[8px] text-sm border transition-colors ${
               statusFilter === opt.value
-                ? "bg-[var(--brand)] text-[var(--brand-fg)] border-[var(--brand)] font-semibold"
-                : "bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-control)] hover:bg-[var(--bg-subtle)]"
+                ? "bg-[var(--bg-deep)] text-[var(--text-heading)] border-[var(--brand)] font-medium"
+                : "bg-[var(--bg-muted-shell)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:border-[var(--border-control)] font-normal"
             }`}
           >
             {opt.label}
@@ -192,7 +201,7 @@ export function AppealsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
-                  {appeals.map((appeal) => {
+                  {paginatedAppeals.map((appeal) => {
                     const selected = appeal.id === selectedId;
                     return (
                       <tr
@@ -241,12 +250,21 @@ export function AppealsPage() {
                 </tbody>
               </table>
             </div>
+            <Pagination
+              totalItems={appeals.length}
+              currentPage={appealsPage}
+              pageSize={appealsPageSize}
+              pageSizeOptions={[5, 10, 25]}
+              itemLabel="keberatan"
+              onPageChange={setAppealsPage}
+              onPageSizeChange={setAppealsPageSize}
+            />
           </section>
 
           {/* Panel Detail */}
           <aside className="xl:col-span-6 space-y-5">
             {selectedAppeal && (
-              <div className="panel-surface p-5 sm:p-6 space-y-5">
+              <div className="panel-glow p-6 space-y-5">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
                   <div>
                     <h2>Detail Keberatan #{formatShortId(selectedAppeal.id, 8)}</h2>
@@ -259,10 +277,10 @@ export function AppealsPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
+                  <h3 className="text-xs font-medium text-[var(--text-secondary)]">
                     Alasan Keberatan Pemohon
                   </h3>
-                  <p className="text-sm text-[var(--text-primary)] p-3.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+                  <p className="panel-node text-sm text-[var(--text-heading)] p-3.5">
                     {selectedAppeal.applicant_reason}
                   </p>
                 </div>
@@ -310,10 +328,10 @@ export function AppealsPage() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <label
                           htmlFor="decision-approve"
-                          className={`flex items-center gap-2.5 p-3 min-h-[44px] rounded-[6px] border text-sm font-medium ${
+                          className={`flex items-center gap-2.5 p-3 min-h-[44px] rounded-[8px] border text-sm font-medium ${
                             decision === "APPROVED"
                               ? "border-[var(--risk-approve)] bg-[var(--risk-approve-bg)] text-[var(--risk-approve)]"
-                              : "border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                              : "border-[var(--border-control)] bg-[var(--bg-deep)] text-[var(--text-primary)]"
                           }`}
                         >
                           <input
@@ -328,10 +346,10 @@ export function AppealsPage() {
                         </label>
                         <label
                           htmlFor="decision-reject"
-                          className={`flex items-center gap-2.5 p-3 min-h-[44px] rounded-[6px] border text-sm font-medium ${
+                          className={`flex items-center gap-2.5 p-3 min-h-[44px] rounded-[8px] border text-sm font-medium ${
                             decision === "REJECTED"
                               ? "border-[var(--risk-reject)] bg-[var(--risk-reject-bg)] text-[var(--risk-reject)]"
-                              : "border-[var(--border-control)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                              : "border-[var(--border-control)] bg-[var(--bg-deep)] text-[var(--text-primary)]"
                           }`}
                         >
                           <input

@@ -24,12 +24,12 @@ export function RiskThresholdBar({
     <figure className="space-y-2.5" aria-label="Posisi probabilitas terhadap ambang risiko">
       <div className="relative pt-6 pb-1">
         <div
-          className="absolute top-0 -translate-x-1/2 font-mono-tabular text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap"
+          className="absolute top-0 -translate-x-1/2 font-mono-tabular text-xs font-medium text-[var(--text-heading)] whitespace-nowrap"
           style={{ left: `clamp(24px, ${markerPct}%, calc(100% - 24px))` }}
         >
           {formatPercent(clampedProb, 1)}
         </div>
-        <div className="relative h-5 w-full flex rounded-[6px] overflow-hidden border border-[var(--border-control)]">
+        <div className="relative h-5 w-full flex rounded-[8px] overflow-hidden border border-[var(--border-control)]">
           <div
             style={{ width: `${approvePct}%`, backgroundColor: "var(--risk-approve)" }}
             title={`APPROVE (< ${formatPercent(clampedApprove, 0)})`}
@@ -45,7 +45,7 @@ export function RiskThresholdBar({
         </div>
         <div
           aria-hidden="true"
-          className="absolute top-[20px] h-7 w-[3px] -translate-x-1/2 bg-[var(--text-primary)] border border-[var(--bg-surface)]"
+          className="absolute top-[20px] h-7 w-[3px] -translate-x-1/2 bg-[var(--text-heading)] border border-[var(--bg-canvas)]"
           style={{ left: `${markerPct}%` }}
         />
       </div>

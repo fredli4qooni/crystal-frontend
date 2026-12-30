@@ -24,7 +24,7 @@ export function PsiFeatureChart({ features }: PsiFeatureChartProps) {
   return (
     <figure className="space-y-4">
       <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
-        <span className="text-sm font-medium text-[var(--text-primary)]">
+        <span className="text-sm font-medium text-[var(--text-heading)]">
           Fitur dengan pergeseran distribusi terbesar (Population Stability Index)
         </span>
         <span className="font-mono-tabular">
@@ -45,10 +45,10 @@ export function PsiFeatureChart({ features }: PsiFeatureChartProps) {
           return (
             <div
               key={item.feature_name}
-              className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
+              className="panel-node grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-3"
             >
               <div className="sm:col-span-4 min-w-0">
-                <span className="block text-sm font-medium text-[var(--text-primary)] truncate">
+                <span className="block text-sm font-normal text-[var(--text-heading)] truncate">
                   {item.label_id || item.feature_name}
                 </span>
                 <span className="block text-[11px] font-mono-tabular text-[var(--text-secondary)]">
@@ -64,13 +64,13 @@ export function PsiFeatureChart({ features }: PsiFeatureChartProps) {
                   role="img"
                   aria-label={`${item.label_id || item.feature_name}: PSI ${formatDecimal(item.psi, 4)} status ${item.status}`}
                 >
-                  <rect x="0" y="4" width="300" height="12" rx="3" fill="var(--bg-subtle)" />
+                  <rect x="0" y="4" width="300" height="12" rx="4" fill="var(--bg-subtle)" />
                   <rect
                     x="0"
                     y="4"
                     width={(widthPct / 100) * 300}
                     height="12"
-                    rx="3"
+                    rx="4"
                     fill={barColor}
                   />
                   <line
@@ -95,7 +95,7 @@ export function PsiFeatureChart({ features }: PsiFeatureChartProps) {
               </div>
 
               <div className="sm:col-span-3 flex items-center justify-between sm:justify-end gap-2">
-                <span className="font-mono-tabular text-xs font-semibold text-[var(--text-primary)]">
+                <span className="font-mono-tabular text-xs font-medium text-[var(--text-heading)]">
                   {formatDecimal(item.psi, 4)}
                 </span>
                 <StatusBadge value={item.status} />

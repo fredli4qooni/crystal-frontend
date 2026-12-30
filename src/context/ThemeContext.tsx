@@ -8,20 +8,30 @@ interface ThemeContextValue {
   setTheme: (next: ThemeMode) => void;
 }
 
-const THEME_STORAGE_KEY = "crystal_theme";
+const THEME_STORAGE_KEY = "crystal_theme_v2";
+const LEGACY_THEME_STORAGE_KEY = "crystal_theme";
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function readInitialTheme(): ThemeMode {
   try {
+    localStorage.removeItem(LEGACY_THEME_STORAGE_KEY);
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === "light" || saved === "dark") {
       return saved;
     }
   } catch {
-    // Gunakan tema bawaan terang jika localStorage tidak tersedia.
+    // Gunakan tema bawaan gelap sesuai NEW-DESIGN.md jika localStorage tidak tersedia.
   }
-  return "light";
+  return "dark";
+}
+
+function persistTheme(next: ThemeMode) {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+  } catch {
+    // Abaikan jika penyimpanan lokal dibatasi.
+  }
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -29,16 +39,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Abaikan jika penyimpanan lokal dibatasi.
-    }
   }, [theme]);
 
-  const setTheme = (next: ThemeMode) => setThemeState(next);
+  const setTheme = (next: ThemeMode) => {
+    persistTheme(next);
+    setThemeState(next);
+  };
+
   const toggleTheme = () =>
-    setThemeState((prev) => (prev === "light" ? "dark" : "light"));
+    setThemeState((prev) => {
+      const next: ThemeMode = prev === "light" ? "dark" : "light";
+      persistTheme(next);
+      return next;
+    });
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>

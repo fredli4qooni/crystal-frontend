@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FairnessComparisonChart } from "../components/charts/FairnessComparisonChart";
 import { IconRefresh } from "../components/icons/CrystalIcons";
+import { Pagination } from "../components/ui/Pagination";
 import { StateNotice } from "../components/ui/StateNotice";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { api, ApiError } from "../lib/api";
@@ -19,6 +20,10 @@ export function FairnessModelCardPage() {
   const [fairness, setFairness] = useState<FairnessAuditResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [groupPage, setGroupPage] = useState(1);
+  const [groupPageSize, setGroupPageSize] = useState(6);
+  const [proxyPage, setProxyPage] = useState(1);
+  const [proxyPageSize, setProxyPageSize] = useState(6);
 
   const loadData = useCallback(async (version: string, signal?: AbortSignal) => {
     setLoading(true);
@@ -30,6 +35,8 @@ export function FairnessModelCardPage() {
       ]);
       setModelCard(cardRes);
       setFairness(fairRes);
+      setGroupPage(1);
+      setProxyPage(1);
       if (!version && cardRes.model_version) {
         setSelectedModel(cardRes.model_version);
       }
@@ -52,6 +59,18 @@ export function FairnessModelCardPage() {
     void loadData(selectedModel, controller.signal);
     return () => controller.abort();
   }, [selectedModel, loadData]);
+
+  const paginatedGroups = useMemo(() => {
+    const items = fairness?.group_metrics ?? [];
+    const start = (groupPage - 1) * groupPageSize;
+    return items.slice(start, start + groupPageSize);
+  }, [fairness, groupPage, groupPageSize]);
+
+  const paginatedProxies = useMemo(() => {
+    const items = fairness?.proxy_correlations ?? [];
+    const start = (proxyPage - 1) * proxyPageSize;
+    return items.slice(start, start + proxyPageSize);
+  }, [fairness, proxyPage, proxyPageSize]);
 
   const cm = modelCard?.test_metrics?.confusion_matrix;
 
@@ -118,7 +137,7 @@ export function FairnessModelCardPage() {
       )}
 
       {fairness && (
-        <section className="panel-surface p-5 sm:p-6 space-y-6">
+        <section className="panel-glow p-6 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
             <div className="space-y-1">
               <h2>Audit Keadilan Model (Equal Opportunity)</h2>
@@ -133,22 +152,22 @@ export function FairnessModelCardPage() {
             />
           </div>
 
-          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs">
+          <dl className="panel-node grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 text-xs">
             <div>
               <dt className="text-[var(--text-secondary)]">Recall Keseluruhan (TPR)</dt>
-              <dd className="font-mono-tabular text-xl font-bold text-[var(--text-primary)] mt-0.5">
+              <dd className="font-mono-tabular text-xl font-medium text-[var(--text-heading)] mt-0.5">
                 {formatPercent(fairness.overall_recall, 2)}
               </dd>
             </div>
             <div>
               <dt className="text-[var(--text-secondary)]">Selisih Equal Opportunity Maks.</dt>
-              <dd className="font-mono-tabular text-xl font-bold text-[var(--text-primary)] mt-0.5">
+              <dd className="font-mono-tabular text-xl font-medium text-[var(--text-heading)] mt-0.5">
                 {formatDecimal(fairness.max_equal_opportunity_gap, 4)}
               </dd>
             </div>
             <div>
               <dt className="text-[var(--text-secondary)]">Penurunan Recall Subkelompok Maks.</dt>
-              <dd className="font-mono-tabular text-xl font-bold text-[var(--text-primary)] mt-0.5">
+              <dd className="font-mono-tabular text-xl font-medium text-[var(--text-heading)] mt-0.5">
                 {formatDecimal(fairness.max_subgroup_recall_drop, 4)}
               </dd>
             </div>
@@ -161,90 +180,112 @@ export function FairnessModelCardPage() {
             overallRecall={fairness.overall_recall}
           />
 
-          <div className="overflow-x-auto border border-[var(--border-subtle)] rounded-[6px]">
-            <table className="w-full text-left border-collapse min-w-[740px]">
-              <thead>
-                <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)]">
-                  <th scope="col" className="py-3 px-4">Atribut & Subkelompok</th>
-                  <th scope="col" className="py-3 px-4">Sampel</th>
-                  <th scope="col" className="py-3 px-4">Label Positif</th>
-                  <th scope="col" className="py-3 px-4">Selection Rate</th>
-                  <th scope="col" className="py-3 px-4">TPR (Recall)</th>
-                  <th scope="col" className="py-3 px-4">FPR</th>
-                  <th scope="col" className="py-3 px-4">EO Gap</th>
-                  <th scope="col" className="py-3 px-4">Ambang</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
-                {fairness.group_metrics.map((g) => (
-                  <tr key={`${g.attribute}-${g.group_label}`}>
-                    <td className="py-2.5 px-4 font-medium whitespace-nowrap">
-                      {g.attribute}: {g.group_label}
-                    </td>
-                    <td className="py-2.5 px-4 font-mono-tabular text-xs">
-                      {formatNumber(g.sample_count)}
-                    </td>
-                    <td className="py-2.5 px-4 font-mono-tabular text-xs">
-                      {formatPercent(g.positive_label_rate, 1)}
-                    </td>
-                    <td className="py-2.5 px-4 font-mono-tabular text-xs">
-                      {formatPercent(g.selection_rate, 1)}
-                    </td>
-                    <td className="py-2.5 px-4 font-mono-tabular text-xs font-semibold">
-                      {formatPercent(g.true_positive_rate, 1)}
-                    </td>
-                    <td className="py-2.5 px-4 font-mono-tabular text-xs">
-                      {formatPercent(g.false_positive_rate, 1)}
-                    </td>
-                    <td className="py-2.5 px-4 font-mono-tabular text-xs">
-                      {formatDecimal(g.equal_opportunity_gap, 4)}
-                    </td>
-                    <td className="py-2.5 px-4">
-                      <StatusBadge
-                        value={g.meets_threshold ? "PASS" : "BLOCK"}
-                        label={g.meets_threshold ? "Lulus" : "Melebihi Batas"}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="space-y-3 pt-2">
-            <h3>Deteksi Korelasi Variabel Proksi</h3>
-            <div className="overflow-x-auto border border-[var(--border-subtle)] rounded-[6px]">
-              <table className="w-full text-left border-collapse min-w-[560px]">
+          <div className="border border-[var(--border-subtle)] rounded-[12px] overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[740px]">
                 <thead>
-                  <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)]">
-                    <th scope="col" className="py-3 px-4">Atribut Sensitif</th>
-                    <th scope="col" className="py-3 px-4">Fitur Proksi</th>
-                    <th scope="col" className="py-3 px-4">Korelasi</th>
-                    <th scope="col" className="py-3 px-4">Tingkat Risiko</th>
+                  <tr className="bg-[var(--bg-deep)] border-b border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)]">
+                    <th scope="col" className="py-3 px-4">Atribut & Subkelompok</th>
+                    <th scope="col" className="py-3 px-4">Sampel</th>
+                    <th scope="col" className="py-3 px-4">Label Positif</th>
+                    <th scope="col" className="py-3 px-4">Selection Rate</th>
+                    <th scope="col" className="py-3 px-4">TPR (Recall)</th>
+                    <th scope="col" className="py-3 px-4">FPR</th>
+                    <th scope="col" className="py-3 px-4">EO Gap</th>
+                    <th scope="col" className="py-3 px-4">Ambang</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
-                  {fairness.proxy_correlations.map((p) => (
-                    <tr key={`${p.sensitive_attribute}-${p.feature_name}`}>
+                  {paginatedGroups.map((g) => (
+                    <tr key={`${g.attribute}-${g.group_label}`}>
+                      <td className="py-2.5 px-4 font-normal text-[var(--text-heading)] whitespace-nowrap">
+                        {g.attribute}: {g.group_label}
+                      </td>
                       <td className="py-2.5 px-4 font-mono-tabular text-xs">
-                        {p.sensitive_attribute}
+                        {formatNumber(g.sample_count)}
+                      </td>
+                      <td className="py-2.5 px-4 font-mono-tabular text-xs">
+                        {formatPercent(g.positive_label_rate, 1)}
+                      </td>
+                      <td className="py-2.5 px-4 font-mono-tabular text-xs">
+                        {formatPercent(g.selection_rate, 1)}
+                      </td>
+                      <td className="py-2.5 px-4 font-mono-tabular text-xs font-medium text-[var(--text-heading)]">
+                        {formatPercent(g.true_positive_rate, 1)}
+                      </td>
+                      <td className="py-2.5 px-4 font-mono-tabular text-xs">
+                        {formatPercent(g.false_positive_rate, 1)}
+                      </td>
+                      <td className="py-2.5 px-4 font-mono-tabular text-xs">
+                        {formatDecimal(g.equal_opportunity_gap, 4)}
                       </td>
                       <td className="py-2.5 px-4">
-                        <span className="font-medium">{p.feature_label_id}</span>
-                        <span className="block font-mono-tabular text-xs text-[var(--text-secondary)]">
-                          {p.feature_name}
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-4 font-mono-tabular text-xs font-semibold">
-                        {formatDecimal(p.correlation, 4)}
-                      </td>
-                      <td className="py-2.5 px-4">
-                        <StatusBadge value={p.risk_level} />
+                        <StatusBadge
+                          value={g.meets_threshold ? "PASS" : "BLOCK"}
+                          label={g.meets_threshold ? "Lulus" : "Melebihi Batas"}
+                        />
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+            </div>
+            <Pagination
+              totalItems={fairness.group_metrics.length}
+              currentPage={groupPage}
+              pageSize={groupPageSize}
+              pageSizeOptions={[6, 12]}
+              itemLabel="subkelompok"
+              onPageChange={setGroupPage}
+              onPageSizeChange={setGroupPageSize}
+            />
+          </div>
+
+          <div className="space-y-3 pt-2">
+            <h3>Deteksi Korelasi Variabel Proksi</h3>
+            <div className="border border-[var(--border-subtle)] rounded-[12px] overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse min-w-[560px]">
+                  <thead>
+                    <tr className="bg-[var(--bg-deep)] border-b border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)]">
+                      <th scope="col" className="py-3 px-4">Atribut Sensitif</th>
+                      <th scope="col" className="py-3 px-4">Fitur Proksi</th>
+                      <th scope="col" className="py-3 px-4">Korelasi</th>
+                      <th scope="col" className="py-3 px-4">Tingkat Risiko</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
+                    {paginatedProxies.map((p) => (
+                      <tr key={`${p.sensitive_attribute}-${p.feature_name}`}>
+                        <td className="py-2.5 px-4 font-mono-tabular text-xs">
+                          {p.sensitive_attribute}
+                        </td>
+                        <td className="py-2.5 px-4">
+                          <span className="font-normal text-[var(--text-heading)]">{p.feature_label_id}</span>
+                          <span className="block font-mono-tabular text-xs text-[var(--text-secondary)]">
+                            {p.feature_name}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-4 font-mono-tabular text-xs font-medium text-[var(--text-heading)]">
+                          {formatDecimal(p.correlation, 4)}
+                        </td>
+                        <td className="py-2.5 px-4">
+                          <StatusBadge value={p.risk_level} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Pagination
+                totalItems={fairness.proxy_correlations.length}
+                currentPage={proxyPage}
+                pageSize={proxyPageSize}
+                pageSizeOptions={[6, 12]}
+                itemLabel="korelasi proksi"
+                onPageChange={setProxyPage}
+                onPageSizeChange={setProxyPageSize}
+              />
             </div>
           </div>
         </section>
@@ -325,38 +366,38 @@ export function FairnessModelCardPage() {
             </div>
 
             {cm && (
-              <div className="lg:col-span-4 p-4 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] space-y-3">
+              <div className="lg:col-span-4 panel-node p-4 space-y-3">
                 <h3>Confusion Matrix (Data Uji)</h3>
                 <div className="grid grid-cols-2 gap-2.5 text-center">
-                  <div className="p-3 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                  <div className="p-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
                     <span className="block text-[11px] text-[var(--text-secondary)]">
                       True Negative (TN)
                     </span>
-                    <span className="block font-mono-tabular text-lg font-bold mt-1">
+                    <span className="block font-mono-tabular text-lg font-medium text-[var(--text-heading)] mt-1">
                       {formatNumber(cm.tn)}
                     </span>
                   </div>
-                  <div className="p-3 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                  <div className="p-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
                     <span className="block text-[11px] text-[var(--text-secondary)]">
                       False Positive (FP)
                     </span>
-                    <span className="block font-mono-tabular text-lg font-bold mt-1">
+                    <span className="block font-mono-tabular text-lg font-medium text-[var(--text-heading)] mt-1">
                       {formatNumber(cm.fp)}
                     </span>
                   </div>
-                  <div className="p-3 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                  <div className="p-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
                     <span className="block text-[11px] text-[var(--text-secondary)]">
                       False Negative (FN)
                     </span>
-                    <span className="block font-mono-tabular text-lg font-bold mt-1">
+                    <span className="block font-mono-tabular text-lg font-medium text-[var(--text-heading)] mt-1">
                       {formatNumber(cm.fn)}
                     </span>
                   </div>
-                  <div className="p-3 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                  <div className="p-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
                     <span className="block text-[11px] text-[var(--text-secondary)]">
                       True Positive (TP)
                     </span>
-                    <span className="block font-mono-tabular text-lg font-bold mt-1">
+                    <span className="block font-mono-tabular text-lg font-medium text-[var(--text-heading)] mt-1">
                       {formatNumber(cm.tp)}
                     </span>
                   </div>

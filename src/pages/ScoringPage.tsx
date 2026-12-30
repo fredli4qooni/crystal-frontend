@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { RiskThresholdBar } from "../components/charts/RiskThresholdBar";
 import { ShapContributionChart } from "../components/charts/ShapContributionChart";
 import { IconCheck, IconRefresh, IconShield } from "../components/icons/CrystalIcons";
+import { Pagination } from "../components/ui/Pagination";
 import { StateNotice } from "../components/ui/StateNotice";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { useAuth } from "../context/AuthContext";
@@ -173,19 +174,24 @@ export function ScoringPage() {
   const [applications, setApplications] = useState<CreditApplication[]>([]);
   const [appsLoading, setAppsLoading] = useState(true);
   const [appsError, setAppsError] = useState<string | null>(null);
+  const [appsPage, setAppsPage] = useState(1);
+  const [appsPageSize, setAppsPageSize] = useState(5);
 
   const [batchLane, setBatchLane] = useState<"champion" | "challenger">("champion");
   const [batchSize, setBatchSize] = useState<number>(50);
   const [batchBusy, setBatchBusy] = useState(false);
   const [batchError, setBatchError] = useState<string | null>(null);
   const [batchResult, setBatchResult] = useState<BatchScoreResponse | null>(null);
+  const [batchPage, setBatchPage] = useState(1);
+  const [batchPageSize, setBatchPageSize] = useState(10);
 
   const loadApplications = useCallback(async (signal?: AbortSignal) => {
     setAppsLoading(true);
     setAppsError(null);
     try {
-      const res = await api.listApplications(20, signal);
+      const res = await api.listApplications(100, signal);
       setApplications(res.items ?? []);
+      setAppsPage(1);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
         return;
@@ -283,6 +289,7 @@ export function ScoringPage() {
         items,
       });
       setBatchResult(res);
+      setBatchPage(1);
     } catch (err) {
       setBatchError(
         err instanceof ApiError ? err.message : "Gagal menjalankan batch benchmark ONNX.",
@@ -291,6 +298,17 @@ export function ScoringPage() {
       setBatchBusy(false);
     }
   };
+
+  const paginatedApps = useMemo(() => {
+    const start = (appsPage - 1) * appsPageSize;
+    return applications.slice(start, start + appsPageSize);
+  }, [applications, appsPage, appsPageSize]);
+
+  const paginatedBatchResults = useMemo(() => {
+    if (!batchResult) return [];
+    const start = (batchPage - 1) * batchPageSize;
+    return batchResult.results.slice(start, start + batchPageSize);
+  }, [batchResult, batchPage, batchPageSize]);
 
   const canSubmitAppeal =
     result !== null &&
@@ -318,10 +336,10 @@ export function ScoringPage() {
           role="tab"
           aria-selected={activeTab === "single"}
           onClick={() => setActiveTab("single")}
-          className={`min-h-[44px] px-4 rounded-[6px] text-sm font-semibold border transition-colors ${
+          className={`relative min-h-[44px] px-4 rounded-[8px] text-sm font-medium border overflow-hidden transition-colors ${
             activeTab === "single"
-              ? "bg-[var(--brand)] text-[var(--brand-fg)] border-[var(--brand)]"
-              : "bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-control)] hover:bg-[var(--bg-subtle)]"
+              ? "bg-[var(--bg-deep)] text-[var(--text-heading)] border-[var(--brand)]"
+              : "bg-[var(--bg-muted-shell)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:border-[var(--border-control)]"
           }`}
         >
           Penilaian Tunggal & SHAP
@@ -331,10 +349,10 @@ export function ScoringPage() {
           role="tab"
           aria-selected={activeTab === "batch"}
           onClick={() => setActiveTab("batch")}
-          className={`min-h-[44px] px-4 rounded-[6px] text-sm font-semibold border transition-colors ${
+          className={`relative min-h-[44px] px-4 rounded-[8px] text-sm font-medium border overflow-hidden transition-colors ${
             activeTab === "batch"
-              ? "bg-[var(--brand)] text-[var(--brand-fg)] border-[var(--brand)]"
-              : "bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-control)] hover:bg-[var(--bg-subtle)]"
+              ? "bg-[var(--bg-deep)] text-[var(--text-heading)] border-[var(--brand)]"
+              : "bg-[var(--bg-muted-shell)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:border-[var(--border-control)]"
           }`}
         >
           Batch Benchmark ONNX
@@ -623,13 +641,13 @@ export function ScoringPage() {
               )}
 
               {result && !scoring && (
-                <div className="panel-surface p-5 sm:p-6 space-y-5">
+                <div className="panel-glow p-6 space-y-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
-                      <span className="block text-xs font-medium text-[var(--text-secondary)]">
+                      <span className="block text-xs font-normal text-[var(--text-secondary)]">
                         Probabilitas Gagal Bayar
                       </span>
-                      <div className="font-mono-tabular text-3xl font-bold text-[var(--text-primary)]">
+                      <div className="font-mono-tabular text-3xl font-medium text-[var(--text-heading)]">
                         {formatPercent(result.default_probability, 2)}
                       </div>
                     </div>
@@ -671,9 +689,9 @@ export function ScoringPage() {
                   </dl>
 
                   {/* Bukti PII Masking */}
-                  <div className="p-3.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] space-y-2">
-                    <h3 className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
-                      <IconShield className="w-4 h-4 text-[var(--brand)]" />
+                  <div className="panel-node p-4 space-y-2">
+                    <h3 className="text-xs font-medium text-[var(--text-heading)] flex items-center gap-1.5">
+                      <IconShield className="w-4 h-4 text-[var(--brand-accent)]" />
                       <span>Pratinjau PII Ter-Masking (UU PDP)</span>
                     </h3>
                     <dl className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
@@ -785,7 +803,7 @@ export function ScoringPage() {
                 <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                   {user?.role === "frontliner"
                     ? "Menampilkan pengajuan kredit yang Anda proses."
-                    : "Menampilkan 20 pengajuan kredit terakhir di gateway."}
+                    : `Menarik hingga 100 pengajuan kredit terakhir di gateway (${applications.length} termuat).`}
                 </p>
               </div>
               <button
@@ -826,48 +844,60 @@ export function ScoringPage() {
                 />
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[740px]">
-                  <thead>
-                    <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)]">
-                      <th scope="col" className="py-3 px-4">Waktu (WIB)</th>
-                      <th scope="col" className="py-3 px-4">NIK Ter-Masking</th>
-                      <th scope="col" className="py-3 px-4">Keputusan</th>
-                      <th scope="col" className="py-3 px-4">Probabilitas</th>
-                      <th scope="col" className="py-3 px-4">Model & Lane</th>
-                      <th scope="col" className="py-3 px-4">Cache</th>
-                      <th scope="col" className="py-3 px-4">Latensi ML</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
-                    {applications.map((app) => (
-                      <tr key={app.id} className="hover:bg-[var(--bg-subtle)]">
-                        <td className="py-3 px-4 font-mono-tabular text-xs whitespace-nowrap text-[var(--text-secondary)]">
-                          {formatDateTimeID(app.created_at)}
-                        </td>
-                        <td className="py-3 px-4 font-mono-tabular text-xs whitespace-nowrap">
-                          {app.nik_masked || "-"}
-                        </td>
-                        <td className="py-3 px-4">
-                          <StatusBadge value={app.risk_tier} />
-                        </td>
-                        <td className="py-3 px-4 font-mono-tabular font-semibold">
-                          {formatPercent(app.default_probability, 2)}
-                        </td>
-                        <td className="py-3 px-4 font-mono-tabular text-xs whitespace-nowrap">
-                          {app.model_version} ({app.model_lane})
-                        </td>
-                        <td className="py-3 px-4 text-xs whitespace-nowrap">
-                          {app.cache_hit ? "Cache Hit" : "Inferensi Baru"}
-                        </td>
-                        <td className="py-3 px-4 font-mono-tabular text-xs whitespace-nowrap">
-                          {formatMs(app.inference_latency_ms, 2)}
-                        </td>
+              <>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse min-w-[740px]">
+                    <thead>
+                      <tr className="bg-[var(--bg-deep)] border-b border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)]">
+                        <th scope="col" className="py-3 px-4">Waktu (WIB)</th>
+                        <th scope="col" className="py-3 px-4">NIK Ter-Masking</th>
+                        <th scope="col" className="py-3 px-4">Keputusan</th>
+                        <th scope="col" className="py-3 px-4">Probabilitas</th>
+                        <th scope="col" className="py-3 px-4">Model & Lane</th>
+                        <th scope="col" className="py-3 px-4">Cache</th>
+                        <th scope="col" className="py-3 px-4">Latensi ML</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
+                      {paginatedApps.map((app) => (
+                        <tr key={app.id} className="hover:bg-[var(--bg-subtle)]">
+                          <td className="py-3 px-4 font-mono-tabular text-xs whitespace-nowrap text-[var(--text-secondary)]">
+                            {formatDateTimeID(app.created_at)}
+                          </td>
+                          <td className="py-3 px-4 font-mono-tabular text-xs whitespace-nowrap">
+                            {app.nik_masked || "-"}
+                          </td>
+                          <td className="py-3 px-4">
+                            <StatusBadge value={app.risk_tier} />
+                          </td>
+                          <td className="py-3 px-4 font-mono-tabular font-medium">
+                            {formatPercent(app.default_probability, 2)}
+                          </td>
+                          <td className="py-3 px-4 font-mono-tabular text-xs whitespace-nowrap">
+                            {app.model_version} ({app.model_lane})
+                          </td>
+                          <td className="py-3 px-4 text-xs whitespace-nowrap">
+                            {app.cache_hit ? "Cache Hit" : "Inferensi Baru"}
+                          </td>
+                          <td className="py-3 px-4 font-mono-tabular text-xs whitespace-nowrap">
+                            {formatMs(app.inference_latency_ms, 2)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <Pagination
+                  totalItems={applications.length}
+                  currentPage={appsPage}
+                  pageSize={appsPageSize}
+                  pageSizeOptions={[5, 10, 25]}
+                  itemLabel="pengajuan"
+                  onPageChange={setAppsPage}
+                  onPageSizeChange={setAppsPageSize}
+                />
+              </>
             )}
           </section>
         </div>
@@ -962,9 +992,9 @@ export function ScoringPage() {
                       {formatMs(batchResult.total_latency_ms, 2)}
                     </span>
                   </div>
-                  <div>
+                  <div className="panel-node p-4 space-y-1">
                     <span className="block text-xs text-[var(--text-secondary)]">Throughput</span>
-                    <span className="block mt-1 font-mono-tabular text-xl font-bold text-[var(--brand)]">
+                    <span className="block font-mono-tabular text-xl font-medium text-[var(--brand-accent)]">
                       {formatNumber(Math.round(batchResult.throughput_per_sec))} req/dtk
                     </span>
                   </div>
@@ -992,19 +1022,19 @@ export function ScoringPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[480px]">
                   <thead>
-                    <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)]">
+                    <tr className="bg-[var(--bg-deep)] border-b border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)]">
                       <th scope="col" className="py-3 px-4">Request ID</th>
                       <th scope="col" className="py-3 px-4">Probabilitas</th>
                       <th scope="col" className="py-3 px-4">Keputusan Risiko</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
-                    {batchResult.results.slice(0, 15).map((item) => (
+                    {paginatedBatchResults.map((item) => (
                       <tr key={item.request_id}>
                         <td className="py-2.5 px-4 font-mono-tabular text-xs text-[var(--text-secondary)]">
                           {item.request_id}
                         </td>
-                        <td className="py-2.5 px-4 font-mono-tabular font-semibold">
+                        <td className="py-2.5 px-4 font-mono-tabular font-medium">
                           {formatPercent(item.default_probability, 2)}
                         </td>
                         <td className="py-2.5 px-4">
@@ -1015,12 +1045,15 @@ export function ScoringPage() {
                   </tbody>
                 </table>
               </div>
-              {batchResult.item_count > 15 && (
-                <p className="px-4 py-3 text-xs text-[var(--text-secondary)] border-t border-[var(--border-subtle)]">
-                  Menampilkan 15 sampel pertama dari total {formatNumber(batchResult.item_count)}{" "}
-                  hasil batch.
-                </p>
-              )}
+              <Pagination
+                totalItems={batchResult.results.length}
+                currentPage={batchPage}
+                pageSize={batchPageSize}
+                pageSizeOptions={[10, 25, 50]}
+                itemLabel="hasil batch"
+                onPageChange={setBatchPage}
+                onPageSizeChange={setBatchPageSize}
+              />
             </section>
           )}
         </div>

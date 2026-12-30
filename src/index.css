@@ -1,23 +1,125 @@
 @import "tailwindcss";
 
-:root {
-  --font-ui: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+@theme {
+  --color-void-base: #0e0918;
+  --color-elevated-surface: #1a1624;
+  --color-deep-panel: #1b1728;
+  --color-muted-shell: #2c2834;
+  --color-border-smoke: #3e3a46;
+  --color-ash-text: #d1cece;
+  --color-fog-text: #9d9797;
+  --color-silver-rail: #e5e7eb;
+  --color-cloud-white: #ffffff;
+  --color-steel-muted: #48556a;
+  --color-ember-cta: #fd8925;
+  --color-electric-current: #077ac7;
+  --color-ember-scorch: #ff492c;
+  --color-crimson-glow: #56312d;
+
+  --font-display: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono-code: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-control: 8px;
+  --radius-node: 12px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
+}
+
+:root,
+[data-theme="dark"] {
+  --font-ui: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --bg-canvas: #F7F6F2;
+  --radius-control: 8px;
+  --radius-node: 12px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
+
+  /* Dark Mode bawaan sesuai NEW-DESIGN.md: Midnight Violet Void + Ember CTA + Electric Current */
+  --bg-canvas: #0E0918;
+  --bg-surface: #1A1624;
+  --bg-deep: #1B1728;
+  --bg-subtle: #241F32;
+  --bg-muted-shell: #2C2834;
+
+  --border-subtle: #3E3A46;
+  --border-control: #6C657A;
+
+  --text-heading: #FFFFFF;
+  --text-primary: #D1CECE;
+  --text-secondary: #9D9797;
+
+  --brand: #38BDF8;
+  --brand-hover: #7DD3FC;
+  --brand-fg: #0E0918;
+  --brand-tint: #1B1728;
+  --brand-ember: #FF492C;
+  --brand-ember-soft: rgba(255, 142, 93, 0.12);
+  --brand-accent: #FF8E5D;
+  --focus-ring: #38BDF8;
+
+  --gradient-ember-cta: linear-gradient(30deg, rgb(253, 137, 37), rgb(255, 12, 0));
+  --gradient-ember-cta-hover: linear-gradient(30deg, rgb(255, 155, 65), rgb(255, 42, 24));
+  --gradient-electric-current: linear-gradient(141deg, rgb(7, 122, 199), rgb(107, 33, 239));
+  --gradient-atmosphere-ember: radial-gradient(
+    110% 130% at 10% 115%,
+    rgba(217, 126, 75, 0.14) 0%,
+    rgba(107, 33, 239, 0.06) 28%,
+    rgba(14, 9, 24, 0) 58%
+  );
+
+  /* Void text on Ember gradient: 8.20:1 (#FD8925) / 4.95:1 (#FF0C00) WCAG AA PASS */
+  --ember-fg: #0E0918;
+  --glow-card-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 0 rgba(255, 142, 93, 0.3);
+
+  --risk-approve: #4ADE80;
+  --risk-approve-bg: #13251E;
+  --risk-review: #FBBF24;
+  --risk-review-bg: #2A2010;
+  --risk-reject: #F87171;
+  --risk-reject-bg: #2E151B;
+
+  --shadow-overlay: 0 18px 44px rgba(0, 0, 0, 0.65);
+  --shadow-ghost: 0 0 8px rgba(0, 0, 0, 0.26);
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  /* Light Mode (toggle pelengkap yang tetap lulus WCAG AA) */
+  --bg-canvas: #F8F7FB;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F0EFEA;
+  --bg-deep: #F1EFF6;
+  --bg-subtle: #EAE6F2;
+  --bg-muted-shell: #F3F1F8;
 
-  --border-subtle: #D6D3CD;
-  --border-control: #78716C;
+  --border-subtle: #DCD7E6;
+  --border-control: #6B6378;
 
-  --text-primary: #111827;
-  --text-secondary: #4B5563;
+  --text-heading: #141020;
+  --text-primary: #2D263B;
+  --text-secondary: #524B61;
 
-  --brand: #0F4C5C;
-  --brand-hover: #0B3A47;
+  --brand: #1D4ED8;
+  --brand-hover: #1E40AF;
   --brand-fg: #FFFFFF;
-  --brand-tint: #E6F1F3;
+  --brand-tint: #EFF6FF;
+  --brand-ember: #C2410C;
+  --brand-ember-soft: #FFF7ED;
+  --brand-accent: #C2410C;
+  --focus-ring: #1D4ED8;
+
+  --gradient-ember-cta: linear-gradient(30deg, #C2410C, #DC2626);
+  --gradient-ember-cta-hover: linear-gradient(30deg, #9A3412, #B91C1C);
+  --gradient-electric-current: linear-gradient(141deg, #077AC7, #6B21EF);
+  --gradient-atmosphere-ember: radial-gradient(
+    90% 90% at 15% 100%,
+    rgba(194, 65, 12, 0.08) 0%,
+    rgba(255, 255, 255, 0) 55%
+  );
+
+  --ember-fg: #FFFFFF;
+  --glow-card-shadow: inset 0 0 0 1px rgba(20, 16, 32, 0.08), inset 0 2px 0 0 rgba(194, 65, 12, 0.35);
 
   --risk-approve: #15803D;
   --risk-approve-bg: #ECFDF3;
@@ -26,39 +128,10 @@
   --risk-reject: #B91C1C;
   --risk-reject-bg: #FEF2F2;
 
-  --shadow-overlay: 0 12px 32px rgba(17, 24, 39, 0.14);
-  --radius-control: 6px;
-  --radius-panel: 8px;
+  --shadow-overlay: 0 16px 40px rgba(20, 16, 32, 0.16);
+  --shadow-ghost: 0 0 8px rgba(20, 16, 32, 0.08);
 
   color-scheme: light;
-}
-
-[data-theme="dark"] {
-  --bg-canvas: #0F1419;
-  --bg-surface: #161E27;
-  --bg-subtle: #1D2733;
-
-  --border-subtle: #2B3645;
-  --border-control: #64748B;
-
-  --text-primary: #F3F4F6;
-  --text-secondary: #9CA3AF;
-
-  --brand: #2DD4BF;
-  --brand-hover: #5EEAD4;
-  --brand-fg: #0F1419;
-  --brand-tint: #102A2E;
-
-  --risk-approve: #4ADE80;
-  --risk-approve-bg: #0F291E;
-  --risk-review: #FBBF24;
-  --risk-review-bg: #2C200B;
-  --risk-reject: #F87171;
-  --risk-reject-bg: #2F1518;
-
-  --shadow-overlay: 0 14px 36px rgba(0, 0, 0, 0.5);
-
-  color-scheme: dark;
 }
 
 @layer base {
@@ -76,30 +149,31 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-size: 0.9375rem;
+    font-weight: 400;
     line-height: 1.55;
   }
 
   h1 {
-    font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
-    line-height: 1.22;
-    font-weight: 700;
+    font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.25rem);
+    line-height: 1.1;
+    font-weight: 300;
     letter-spacing: -0.02em;
-    color: var(--text-primary);
+    color: var(--text-heading);
   }
 
   h2 {
-    font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
-    line-height: 1.3;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--text-primary);
+    font-size: clamp(1.125rem, 1rem + 0.35vw, 1.375rem);
+    line-height: 1.25;
+    font-weight: 400;
+    letter-spacing: -0.012em;
+    color: var(--text-heading);
   }
 
   h3 {
     font-size: 0.9375rem;
     line-height: 1.35;
-    font-weight: 600;
-    color: var(--text-primary);
+    font-weight: 500;
+    color: var(--text-heading);
   }
 
   a[href],
@@ -130,7 +204,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 }
@@ -140,31 +214,59 @@
   font-variant-numeric: tabular-nums;
 }
 
+.bg-void-atmosphere {
+  background-color: var(--bg-canvas);
+  background-image: var(--gradient-atmosphere-ember);
+}
+
 .panel-surface {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.panel-deep {
+  background-color: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-panel);
+}
+
+.panel-glow {
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--glow-card-shadow);
+}
+
+.panel-node {
+  background-color: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-node);
+}
+
+.electric-accent-bar {
+  background-image: var(--gradient-electric-current);
 }
 
 .control-input {
   width: 100%;
   min-height: 44px;
   padding: 0.5625rem 0.75rem;
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
+  background-color: var(--bg-deep);
+  color: var(--text-heading);
   border: 1px solid var(--border-control);
   border-radius: var(--radius-control);
   font-size: 0.9375rem;
+  font-weight: 400;
   transition: border-color 140ms ease, background-color 140ms ease;
 }
 
 .control-input::placeholder {
   color: var(--text-secondary);
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .control-input:hover:not(:disabled) {
-  border-color: var(--text-primary);
+  border-color: var(--text-heading);
 }
 
 .control-input:disabled {
@@ -179,19 +281,20 @@
   justify-content: center;
   gap: 0.5rem;
   min-height: 44px;
-  padding: 0.5625rem 1rem;
+  padding: 0.625rem 1.25rem;
   border-radius: var(--radius-control);
-  border: 1px solid transparent;
-  background-color: var(--brand);
-  color: var(--brand-fg);
-  font-weight: 600;
+  border: none;
+  background-image: var(--gradient-ember-cta);
+  color: var(--ember-fg);
+  font-weight: 500;
   font-size: 0.9375rem;
   line-height: 1.2;
-  transition: background-color 140ms ease, opacity 140ms ease;
+  transition: filter 140ms ease, opacity 140ms ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--brand-hover);
+  background-image: var(--gradient-ember-cta-hover);
+  filter: brightness(1.04);
 }
 
 .btn-primary:active:not(:disabled) {
@@ -199,7 +302,7 @@
 }
 
 .btn-primary:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
 }
 
 .btn-secondary {
@@ -211,25 +314,26 @@
   padding: 0.5625rem 1rem;
   border-radius: var(--radius-control);
   border: 1px solid var(--border-control);
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
-  font-weight: 500;
+  background-color: var(--bg-muted-shell);
+  color: var(--text-heading);
+  font-weight: 400;
   font-size: 0.9375rem;
   line-height: 1.2;
+  box-shadow: var(--shadow-ghost);
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
   background-color: var(--bg-subtle);
-  border-color: var(--text-primary);
+  border-color: var(--text-heading);
 }
 
 .btn-secondary:active:not(:disabled) {
-  background-color: var(--brand-tint);
+  opacity: 0.9;
 }
 
 .btn-secondary:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
 }
 
 .btn-danger {
@@ -243,19 +347,19 @@
   border: 1px solid var(--risk-reject);
   background-color: var(--risk-reject-bg);
   color: var(--risk-reject);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 0.9375rem;
   line-height: 1.2;
-  transition: background-color 140ms ease, opacity 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .btn-danger:hover:not(:disabled) {
   background-color: var(--risk-reject);
-  color: var(--bg-surface);
+  color: var(--bg-canvas);
 }
 
 .btn-danger:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
 }
 
 .skip-link {
@@ -264,9 +368,9 @@
   top: 0;
   z-index: 60;
   padding: 0.75rem 1rem;
-  background-color: var(--brand);
-  color: var(--brand-fg);
-  font-weight: 600;
+  background-image: var(--gradient-ember-cta);
+  color: var(--ember-fg);
+  font-weight: 500;
   border-radius: 0 0 var(--radius-control) 0;
 }
 
@@ -275,7 +379,7 @@
 }
 
 input[type="range"].crystal-slider {
-  accent-color: var(--brand);
+  accent-color: var(--brand-ember);
   min-height: 44px;
 }
 

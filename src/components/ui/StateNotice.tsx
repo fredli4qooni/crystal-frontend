@@ -30,13 +30,13 @@ export function StateNotice({
       ? "text-[var(--risk-reject)]"
       : variant === "loading"
         ? "text-[var(--brand)]"
-        : "text-[var(--text-secondary)]";
+        : "text-[var(--brand-accent)]";
 
   return (
     <div
       role={role}
       aria-live={variant === "loading" ? "polite" : undefined}
-      className={`border rounded-[8px] p-6 ${borderClass}`}
+      className={`border rounded-[16px] p-6 ${borderClass}`}
     >
       <div className="flex flex-col sm:flex-row sm:items-start gap-4">
         <div className={`shrink-0 mt-0.5 ${iconColor}`}>
@@ -51,7 +51,7 @@ export function StateNotice({
           {variant === "forbidden" && <IconBlock className="w-5 h-5" />}
         </div>
         <div className="min-w-0 flex-1 space-y-1.5">
-          <h3 className="text-[var(--text-primary)] font-semibold">{title}</h3>
+          <h3 className="text-[var(--text-heading)] font-medium">{title}</h3>
           <p className="text-sm text-[var(--text-secondary)] max-w-2xl">{description}</p>
           {(actionLabel && onAction) || children ? (
             <div className="pt-3 flex flex-wrap gap-3">

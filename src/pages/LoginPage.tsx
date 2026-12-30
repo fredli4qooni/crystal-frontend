@@ -48,20 +48,23 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+    <div className="min-h-dvh flex flex-col bg-void-atmosphere text-[var(--text-primary)]">
+      <header className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 min-h-[66px] flex items-center justify-between border-b border-[var(--border-subtle)]">
         <div className="flex items-center gap-2.5">
-          <span className="text-[var(--brand)]">
+          <span className="text-[var(--brand-ember)]">
             <CrystalLogoMark className="w-7 h-7" />
           </span>
-          <span className="font-bold tracking-tight text-base">CRYSTAL.AI</span>
+          <span className="font-medium tracking-tight text-base text-[var(--text-heading)]">
+            CRYSTAL.AI
+          </span>
         </div>
         <button
           type="button"
           onClick={toggleTheme}
           aria-pressed={theme === "dark"}
           aria-label={theme === "light" ? "Aktifkan mode gelap" : "Aktifkan mode terang"}
-          className="inline-flex items-center gap-2 px-3 min-h-[44px] rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-surface)] text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+          className="inline-flex items-center gap-2 px-3 min-h-[44px] rounded-[8px] border border-[var(--border-control)] bg-[var(--bg-muted-shell)] text-sm font-normal text-[var(--text-heading)] hover:bg-[var(--bg-subtle)]"
+          style={{ boxShadow: "var(--shadow-ghost)" }}
         >
           {theme === "light" ? (
             <IconMoon className="w-4 h-4 shrink-0" />
@@ -72,32 +75,40 @@ export function LoginPage() {
         </button>
       </header>
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex items-center">
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start lg:items-center">
-          <section className="lg:col-span-6 space-y-5">
-            <h1 className="max-w-lg">
-              Penilaian Risiko Kredit yang Terukur dan Dapat Dijelaskan
+      <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 flex items-center">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start lg:items-center">
+          <section className="lg:col-span-6 space-y-6">
+            <h1
+              className="max-w-xl"
+              style={{
+                fontSize: "clamp(2.1rem, 1.4rem + 2.1vw, 3.25rem)",
+                lineHeight: 0.96,
+                letterSpacing: "-0.02em",
+                fontWeight: 300,
+              }}
+            >
+              Penilaian risiko kredit yang terukur dan dapat dijelaskan
             </h1>
-            <p className="text-base text-[var(--text-secondary)] max-w-xl">
+            <p className="text-base font-normal text-[var(--text-primary)] max-w-xl leading-relaxed">
               CRYSTAL.AI membantu tim risiko perbankan menjalankan simulasi skor kredit berbasis
               ONNX Runtime melalui gRPC, memeriksa alasan keputusan SHAP, meninjau keberatan
               nasabah sesuai Pasal 10 UU No. 27 Tahun 2022, serta memantau drift PSI dan keadilan
               model secara berkelanjutan.
             </p>
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[var(--border-subtle)] max-w-xl">
-              <div>
-                <dt className="text-xs font-semibold text-[var(--text-secondary)]">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-5 border-t border-[var(--border-subtle)] max-w-xl">
+              <div className="space-y-1">
+                <dt className="text-xs font-medium text-[var(--brand-accent)]">
                   Privasi & Kendali Akses
                 </dt>
-                <dd className="text-sm text-[var(--text-primary)] mt-1">
+                <dd className="text-sm text-[var(--text-secondary)]">
                   Penyamaran PII sebelum inferensi, JWT, dan RBAC 3 peran terpisah.
                 </dd>
               </div>
-              <div>
-                <dt className="text-xs font-semibold text-[var(--text-secondary)]">
+              <div className="space-y-1">
+                <dt className="text-xs font-medium text-[var(--brand)]">
                   Transparansi & Audit
                 </dt>
-                <dd className="text-sm text-[var(--text-primary)] mt-1">
+                <dd className="text-sm text-[var(--text-secondary)]">
                   Jejak keputusan, alasan SHAP Bahasa Indonesia, dan Fairness Gate.
                 </dd>
               </div>
@@ -105,9 +116,11 @@ export function LoginPage() {
           </section>
 
           <section className="lg:col-span-6 lg:max-w-md lg:justify-self-end w-full">
-            <div className="panel-surface p-6 sm:p-8 space-y-6">
-              <div className="space-y-1">
-                <h2 className="text-xl font-semibold">Masuk ke CRYSTAL.AI</h2>
+            <div className="panel-glow p-7 sm:p-9 space-y-6">
+              <div className="space-y-1.5">
+                <h2 className="text-2xl font-normal text-[var(--text-heading)]">
+                  Masuk ke CRYSTAL.AI
+                </h2>
                 <p className="text-sm text-[var(--text-secondary)]">
                   Gunakan email kerja dan kata sandi sesuai peran operasional Anda.
                 </p>
@@ -116,7 +129,7 @@ export function LoginPage() {
               {errorMessage && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2.5 p-3.5 rounded-[6px] border border-[var(--risk-reject)] bg-[var(--risk-reject-bg)] text-sm text-[var(--risk-reject)]"
+                  className="flex items-start gap-2.5 p-3.5 rounded-[8px] border border-[var(--risk-reject)] bg-[var(--risk-reject-bg)] text-sm text-[var(--risk-reject)]"
                 >
                   <IconAlert className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{errorMessage}</span>
@@ -127,7 +140,7 @@ export function LoginPage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="login-email"
-                    className="block text-sm font-medium text-[var(--text-primary)]"
+                    className="block text-sm font-normal text-[var(--text-primary)]"
                   >
                     Email Kerja
                   </label>
@@ -147,7 +160,7 @@ export function LoginPage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="login-password"
-                    className="block text-sm font-medium text-[var(--text-primary)]"
+                    className="block text-sm font-normal text-[var(--text-primary)]"
                   >
                     Kata Sandi
                   </label>
@@ -168,7 +181,7 @@ export function LoginPage() {
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
                       aria-pressed={showPassword}
-                      className="absolute right-0 inline-flex items-center justify-center w-[44px] h-[44px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      className="absolute right-0 inline-flex items-center justify-center w-[44px] h-[44px] text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
                     >
                       {showPassword ? (
                         <IconEyeOff className="w-5 h-5" />
@@ -184,7 +197,7 @@ export function LoginPage() {
                 </button>
               </form>
 
-              <p className="text-xs text-[var(--text-secondary)] pt-3 border-t border-[var(--border-subtle)]">
+              <p className="text-xs text-[var(--text-secondary)] pt-4 border-t border-[var(--border-subtle)]">
                 Untuk pengujian lokal, gunakan akun peran terdaftar yang didokumentasikan pada
                 berkas README repositori.
               </p>

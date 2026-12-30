@@ -140,19 +140,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   const renderNavContent = (isCompact: boolean, isMobileDrawer: boolean) => (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full bg-[var(--bg-canvas)]">
       <div
-        className={`flex items-center border-b border-[var(--border-subtle)] px-3 min-h-[64px] ${
+        className={`flex items-center border-b border-[var(--border-subtle)] px-3 min-h-[66px] ${
           isCompact ? "justify-center" : "justify-between"
         }`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="text-[var(--brand)] shrink-0">
+          <span className="text-[var(--brand-ember)] shrink-0">
             <CrystalLogoMark className="w-7 h-7" />
           </span>
           {!isCompact && (
             <div className="min-w-0 leading-tight">
-              <span className="block font-bold tracking-tight text-base text-[var(--text-primary)] truncate">
+              <span className="block font-medium tracking-tight text-base text-[var(--text-heading)] truncate">
                 CRYSTAL.AI
               </span>
               <span className="block text-[11px] text-[var(--text-secondary)] truncate">
@@ -167,23 +167,23 @@ export function AppShell({ children }: { children: ReactNode }) {
             type="button"
             onClick={handleCloseDrawer}
             aria-label="Tutup navigasi"
-            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[6px] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[8px] border border-[var(--border-control)] bg-[var(--bg-muted-shell)] text-[var(--text-heading)] hover:bg-[var(--bg-subtle)]"
           >
             <IconClose className="w-5 h-5" />
           </button>
         )}
       </div>
 
-      <nav aria-label="Navigasi utama" className="flex-1 overflow-y-auto px-2.5 py-4 space-y-6">
+      <nav aria-label="Navigasi utama" className="flex-1 overflow-y-auto px-2.5 py-5 space-y-6">
         {NAV_GROUPS.map((group) => {
           const visibleItems = group.items.filter((item) => item.roles.includes(userRole));
           if (visibleItems.length === 0) {
             return null;
           }
           return (
-            <div key={group.heading} className="space-y-1.5">
+            <div key={group.heading} className="space-y-2">
               {!isCompact && (
-                <p className="px-3 text-xs font-semibold text-[var(--text-secondary)]">
+                <p className="px-3 text-xs font-normal text-[var(--text-secondary)]">
                   {group.heading}
                 </p>
               )}
@@ -199,16 +199,30 @@ export function AppShell({ children }: { children: ReactNode }) {
                         title={isCompact ? item.label : undefined}
                         className={({ isActive }) =>
                           [
-                            "relative flex items-center gap-3 min-h-[44px] rounded-[6px] transition-colors",
+                            "relative flex items-center gap-3 min-h-[44px] rounded-[8px] transition-colors overflow-hidden",
                             isCompact ? "justify-center px-2" : "px-3",
                             isActive
-                              ? "bg-[var(--brand-tint)] text-[var(--brand)] font-semibold border border-[var(--brand)]"
-                              : "text-[var(--text-primary)] border border-transparent hover:bg-[var(--bg-subtle)] font-medium",
+                              ? "bg-[var(--bg-deep)] text-[var(--text-heading)] font-medium border border-[var(--border-subtle)]"
+                              : "text-[var(--text-primary)] border border-transparent hover:bg-[var(--bg-surface)] font-normal",
                           ].join(" ")
                         }
                       >
-                        <Icon className="w-5 h-5 shrink-0" />
-                        {!isCompact && <span className="truncate text-sm">{item.label}</span>}
+                        {({ isActive }) => (
+                          <>
+                            {isActive && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-[2px] electric-accent-bar"
+                              />
+                            )}
+                            <Icon
+                              className={`w-5 h-5 shrink-0 ${
+                                isActive ? "text-[var(--brand)]" : "text-[var(--text-secondary)]"
+                              }`}
+                            />
+                            {!isCompact && <span className="truncate text-sm">{item.label}</span>}
+                          </>
+                        )}
                       </NavLink>
                     </li>
                   );
@@ -226,7 +240,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             onClick={() => setCollapsed((prev) => !prev)}
             aria-expanded={!collapsed}
             aria-label={collapsed ? "Perluas sidebar navigasi" : "Ciutkan sidebar navigasi"}
-            className={`w-full flex items-center gap-2 min-h-[44px] rounded-[6px] border border-[var(--border-subtle)] text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] ${
+            className={`w-full flex items-center gap-2 min-h-[44px] rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm font-normal text-[var(--text-primary)] hover:border-[var(--border-control)] hover:text-[var(--text-heading)] ${
               isCompact ? "justify-center px-2" : "px-3"
             }`}
           >
@@ -252,7 +266,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Sidebar Desktop */}
       <aside
-        className={`hidden lg:flex lg:flex-col lg:shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] sticky top-0 h-dvh transition-[width] duration-150 ${
+        className={`hidden lg:flex lg:flex-col lg:shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-canvas)] sticky top-0 h-dvh transition-[width] duration-150 ${
           collapsed ? "w-[76px]" : "w-[256px]"
         }`}
       >
@@ -262,7 +276,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Drawer Navigasi Mobile / Tablet */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden flex bg-black/50"
+          className="fixed inset-0 z-50 lg:hidden flex bg-black/65"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               handleCloseDrawer();
@@ -273,7 +287,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             role="dialog"
             aria-modal="true"
             aria-label="Menu navigasi CRYSTAL.AI"
-            className="w-[280px] max-w-[85vw] h-full bg-[var(--bg-surface)] border-r border-[var(--border-subtle)]"
+            className="w-[280px] max-w-[85vw] h-full bg-[var(--bg-canvas)] border-r border-[var(--border-subtle)]"
             style={{ boxShadow: "var(--shadow-overlay)" }}
           >
             {renderNavContent(false, true)}
@@ -282,7 +296,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 min-h-[64px] bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-4 sm:px-6 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 min-h-[66px] bg-[var(--bg-canvas)] border-b border-[var(--border-subtle)] px-4 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               ref={menuButtonRef}
@@ -290,12 +304,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => setMobileOpen(true)}
               aria-expanded={mobileOpen}
               aria-label="Buka menu navigasi"
-              className="lg:hidden inline-flex items-center gap-2 px-3 min-h-[44px] rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-surface)] text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] shrink-0"
+              className="lg:hidden inline-flex items-center gap-2 px-3 min-h-[44px] rounded-[8px] border border-[var(--border-control)] bg-[var(--bg-muted-shell)] text-sm font-normal text-[var(--text-heading)] hover:bg-[var(--bg-subtle)] shrink-0"
             >
               <IconMenu className="w-5 h-5" />
               <span>Menu</span>
             </button>
-            <span className="text-sm font-semibold text-[var(--text-primary)] truncate">
+            <span className="text-sm font-medium text-[var(--text-heading)] truncate">
               {getRouteContextTitle(location.pathname)}
             </span>
           </div>
@@ -308,7 +322,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-label={
                 theme === "light" ? "Aktifkan mode gelap" : "Aktifkan mode terang"
               }
-              className="inline-flex items-center justify-center gap-2 px-2.5 sm:px-3 min-h-[44px] min-w-[44px] rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-surface)] text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              className="inline-flex items-center justify-center gap-2 px-2.5 sm:px-3 min-h-[44px] min-w-[44px] rounded-[8px] border border-[var(--border-control)] bg-[var(--bg-muted-shell)] text-sm font-normal text-[var(--text-heading)] hover:bg-[var(--bg-subtle)]"
+              style={{ boxShadow: "var(--shadow-ghost)" }}
             >
               {theme === "light" ? (
                 <IconMoon className="w-4 h-4 shrink-0" />
@@ -321,15 +336,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
 
             {user && (
-              <div className="hidden md:flex items-center gap-2.5 px-2.5 py-1 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+              <div className="hidden md:flex items-center gap-2.5 px-2.5 py-1 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
                 <span
                   aria-hidden="true"
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] bg-[var(--brand)] text-[var(--brand-fg)] text-xs font-bold shrink-0"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-[8px] bg-[var(--bg-muted-shell)] border border-[var(--border-control)] text-[var(--text-heading)] text-xs font-medium shrink-0"
                 >
                   {getInitials(user.full_name)}
                 </span>
                 <div className="leading-tight">
-                  <span className="block text-xs font-semibold text-[var(--text-primary)] max-w-[160px] truncate">
+                  <span className="block text-xs font-medium text-[var(--text-heading)] max-w-[160px] truncate">
                     {user.full_name}
                   </span>
                   <span className="block text-[11px] text-[var(--text-secondary)]">
@@ -343,7 +358,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={logout}
               aria-label="Keluar dari sistem"
-              className="inline-flex items-center justify-center gap-2 px-2.5 sm:px-3 min-h-[44px] min-w-[44px] rounded-[6px] border border-[var(--border-control)] bg-[var(--bg-surface)] text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              className="inline-flex items-center justify-center gap-2 px-2.5 sm:px-3 min-h-[44px] min-w-[44px] rounded-[8px] border border-[var(--border-control)] bg-[var(--bg-muted-shell)] text-sm font-normal text-[var(--text-heading)] hover:bg-[var(--bg-subtle)]"
+              style={{ boxShadow: "var(--shadow-ghost)" }}
             >
               <IconLogout className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">Keluar</span>
@@ -353,7 +369,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <main
           id="main-content"
-          className="flex-1 min-w-0 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8"
+          className="flex-1 min-w-0 w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9"
         >
           {children}
         </main>

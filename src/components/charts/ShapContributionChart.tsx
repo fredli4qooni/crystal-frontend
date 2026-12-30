@@ -20,14 +20,14 @@ export function ShapContributionChart({ explanations }: ShapContributionChartPro
 
   return (
     <figure className="space-y-4">
-      <figcaption className="text-sm font-medium text-[var(--text-primary)]">
+      <figcaption className="text-sm font-medium text-[var(--text-heading)]">
         Top-{explanations.length} faktor utama yang menggeser skor risiko gagal bayar
         <span className="block text-xs font-normal text-[var(--text-secondary)] mt-0.5">
           Kiri (hijau) menurunkan risiko; kanan (merah) menaikkan risiko.
         </span>
       </figcaption>
 
-      <div className="space-y-3.5">
+      <div className="space-y-3">
         {explanations.map((item, idx) => {
           const isIncrease = item.direction === "INCREASE_RISK";
           const ratio = Math.min(1, Math.abs(item.impact_value) / maxAbs);
@@ -36,14 +36,14 @@ export function ShapContributionChart({ explanations }: ShapContributionChartPro
           return (
             <div
               key={`${item.feature_name}-${idx}`}
-              className="p-3 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] space-y-2"
+              className="panel-node p-3.5 space-y-2"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-[var(--text-primary)]">
+                <span className="text-sm font-medium text-[var(--text-heading)]">
                   {idx + 1}. {item.label_id}
                 </span>
                 <span
-                  className={`font-mono-tabular text-xs font-semibold ${
+                  className={`font-mono-tabular text-xs font-medium ${
                     isIncrease ? "text-[var(--risk-reject)]" : "text-[var(--risk-approve)]"
                   }`}
                 >
@@ -57,7 +57,7 @@ export function ShapContributionChart({ explanations }: ShapContributionChartPro
                 role="img"
                 aria-label={`${item.label_id}: ${isIncrease ? "menaikkan" : "menurunkan"} risiko sebesar ${signed}`}
               >
-                <rect x="0" y="3" width="400" height="12" rx="3" fill="var(--bg-subtle)" />
+                <rect x="0" y="3" width="400" height="12" rx="4" fill="var(--bg-subtle)" />
                 <line
                   x1="200"
                   y1="0"
@@ -72,7 +72,7 @@ export function ShapContributionChart({ explanations }: ShapContributionChartPro
                     y="3"
                     width={(halfWidthPct / 100) * 400}
                     height="12"
-                    rx="2"
+                    rx="3"
                     fill="var(--risk-reject)"
                   />
                 ) : (
@@ -81,7 +81,7 @@ export function ShapContributionChart({ explanations }: ShapContributionChartPro
                     y="3"
                     width={(halfWidthPct / 100) * 400}
                     height="12"
-                    rx="2"
+                    rx="3"
                     fill="var(--risk-approve)"
                   />
                 )}

@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PsiFeatureChart } from "../components/charts/PsiFeatureChart";
 import { IconAlert, IconCheck, IconRefresh } from "../components/icons/CrystalIcons";
 import { ConfirmModal } from "../components/ui/ConfirmModal";
+import { Pagination } from "../components/ui/Pagination";
 import { StateNotice } from "../components/ui/StateNotice";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { useAuth } from "../context/AuthContext";
@@ -34,6 +35,8 @@ export function MlopsPage() {
   const [canaryCfg, setCanaryCfg] = useState<CanaryConfig | null>(null);
   const [models, setModels] = useState<ModelSummaryItem[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [auditPage, setAuditPage] = useState(1);
+  const [auditPageSize, setAuditPageSize] = useState(10);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -78,7 +81,7 @@ export function MlopsPage() {
         api.listDriftSnapshots(signal),
         api.overview(signal),
         api.modelCard(undefined, signal).catch(() => null),
-        api.listAuditLogs(30, signal),
+        api.listAuditLogs(100, signal),
       ]);
       setSnapshots(driftRes.items ?? []);
       setCanaryCfg(ovRes.canary_config);
@@ -145,6 +148,11 @@ export function MlopsPage() {
       controller.abort();
     };
   }, [activeJobId, loadAll]);
+
+  const paginatedAuditLogs = useMemo(() => {
+    const start = (auditPage - 1) * auditPageSize;
+    return auditLogs.slice(start, start + auditPageSize);
+  }, [auditLogs, auditPage, auditPageSize]);
 
   if (!isAuthorized) {
     return (
@@ -358,7 +366,7 @@ export function MlopsPage() {
       )}
 
       {/* Seksi 1: Drift Monitor */}
-      <section className="panel-surface p-5 sm:p-6 space-y-5">
+      <section className="panel-glow p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2>Monitor Drift Distribusi (PSI)</h2>
@@ -370,7 +378,7 @@ export function MlopsPage() {
         </div>
 
         {isAdmin && (
-          <div className="p-4 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] space-y-4">
+          <div className="panel-node p-4 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
               <div className="space-y-1">
                 <label htmlFor="drift-scenario" className="block text-xs font-medium">
@@ -433,16 +441,16 @@ export function MlopsPage() {
           />
         ) : (
           <div className="space-y-5">
-            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs">
+            <dl className="panel-node grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 text-xs">
               <div>
                 <dt className="text-[var(--text-secondary)]">Overall PSI</dt>
-                <dd className="font-mono-tabular text-lg font-bold text-[var(--text-primary)] mt-0.5">
+                <dd className="font-mono-tabular text-lg font-medium text-[var(--text-heading)] mt-0.5">
                   {formatDecimal(latestSnap.overall_psi, 4)}
                 </dd>
               </div>
               <div>
                 <dt className="text-[var(--text-secondary)]">Score Drift PSI</dt>
-                <dd className="font-mono-tabular text-lg font-bold text-[var(--text-primary)] mt-0.5">
+                <dd className="font-mono-tabular text-lg font-medium text-[var(--text-heading)] mt-0.5">
                   {formatDecimal(latestSnap.score_drift_psi, 4)}
                 </dd>
               </div>
@@ -621,22 +629,22 @@ export function MlopsPage() {
         <section className="lg:col-span-6 panel-surface p-5 sm:p-6 space-y-5">
           <h2>Kontrol Canary, Promosi & Rollback</h2>
 
-          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs">
+          <dl className="panel-node grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 text-xs">
             <div>
               <dt className="text-[var(--text-secondary)]">Champion Aktif</dt>
-              <dd className="font-mono-tabular font-semibold text-sm mt-0.5">
+              <dd className="font-mono-tabular font-medium text-[var(--text-heading)] text-sm mt-0.5">
                 {canaryCfg?.champion_version || "-"}
               </dd>
             </div>
             <div>
               <dt className="text-[var(--text-secondary)]">Challenger</dt>
-              <dd className="font-mono-tabular font-semibold text-sm mt-0.5">
+              <dd className="font-mono-tabular font-medium text-[var(--text-heading)] text-sm mt-0.5">
                 {canaryCfg?.challenger_version || "-"}
               </dd>
             </div>
             <div>
               <dt className="text-[var(--text-secondary)]">Trafik Canary</dt>
-              <dd className="font-mono-tabular font-semibold text-sm text-[var(--brand)] mt-0.5">
+              <dd className="font-mono-tabular font-medium text-sm text-[var(--brand-accent)] mt-0.5">
                 {canaryCfg ? `${canaryCfg.canary_percent}%` : "-"}
               </dd>
             </div>
@@ -649,7 +657,7 @@ export function MlopsPage() {
                   <label htmlFor="canary-slider" className="font-medium">
                     Pembagian Trafik ke Challenger
                   </label>
-                  <span className="font-mono-tabular font-bold text-[var(--brand)]">
+                  <span className="font-mono-tabular font-medium text-[var(--brand-accent)]">
                     {canaryDraft}%
                   </span>
                 </div>
@@ -725,7 +733,7 @@ export function MlopsPage() {
         <div className="p-5 sm:p-6 border-b border-[var(--border-subtle)]">
           <h2>Jejak Audit MLOps & Sistem</h2>
           <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-            30 peristiwa terbaru yang tersimpan pada audit_logs gateway.
+            Menarik hingga 100 peristiwa terbaru dari audit_logs gateway ({auditLogs.length} termuat).
           </p>
         </div>
 
@@ -738,43 +746,54 @@ export function MlopsPage() {
             />
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[680px]">
-              <thead>
-                <tr className="bg-[var(--bg-subtle)] border-b border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)]">
-                  <th scope="col" className="py-3 px-4">Waktu (WIB)</th>
-                  <th scope="col" className="py-3 px-4">Aksi</th>
-                  <th scope="col" className="py-3 px-4">Aktor</th>
-                  <th scope="col" className="py-3 px-4">Resource</th>
-                  <th scope="col" className="py-3 px-4">Trace ID</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
-                {auditLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-[var(--bg-subtle)]">
-                    <td className="py-3 px-4 font-mono-tabular text-xs whitespace-nowrap text-[var(--text-secondary)]">
-                      {formatDateTimeID(log.created_at)}
-                    </td>
-                    <td className="py-3 px-4 font-medium whitespace-nowrap">
-                      {formatActionLabel(log.action)}
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="block">{log.actor_email}</span>
-                      <span className="block text-xs text-[var(--text-secondary)]">
-                        {formatRoleLabel(log.actor_role)}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 font-mono-tabular text-xs whitespace-nowrap text-[var(--text-secondary)]">
-                      {log.resource_type}: {formatShortId(log.resource_id, 12)}
-                    </td>
-                    <td className="py-3 px-4 font-mono-tabular text-xs whitespace-nowrap text-[var(--text-secondary)]">
-                      {formatShortId(log.trace_id, 12)}
-                    </td>
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[680px]">
+                <thead>
+                  <tr className="bg-[var(--bg-deep)] border-b border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)]">
+                    <th scope="col" className="py-3 px-4">Waktu (WIB)</th>
+                    <th scope="col" className="py-3 px-4">Aksi</th>
+                    <th scope="col" className="py-3 px-4">Aktor</th>
+                    <th scope="col" className="py-3 px-4">Resource</th>
+                    <th scope="col" className="py-3 px-4">Trace ID</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
+                  {paginatedAuditLogs.map((log) => (
+                    <tr key={log.id} className="hover:bg-[var(--bg-subtle)]">
+                      <td className="py-3 px-4 font-mono-tabular text-xs whitespace-nowrap text-[var(--text-secondary)]">
+                        {formatDateTimeID(log.created_at)}
+                      </td>
+                      <td className="py-3 px-4 font-normal text-[var(--text-heading)] whitespace-nowrap">
+                        {formatActionLabel(log.action)}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="block">{log.actor_email}</span>
+                        <span className="block text-xs text-[var(--text-secondary)]">
+                          {formatRoleLabel(log.actor_role)}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 font-mono-tabular text-xs whitespace-nowrap text-[var(--text-secondary)]">
+                        {log.resource_type}: {formatShortId(log.resource_id, 12)}
+                      </td>
+                      <td className="py-3 px-4 font-mono-tabular text-xs whitespace-nowrap text-[var(--text-secondary)]">
+                        {formatShortId(log.trace_id, 12)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Pagination
+              totalItems={auditLogs.length}
+              currentPage={auditPage}
+              pageSize={auditPageSize}
+              pageSizeOptions={[10, 25, 50]}
+              itemLabel="log audit"
+              onPageChange={setAuditPage}
+              onPageSizeChange={setAuditPageSize}
+            />
+          </>
         )}
       </section>
 

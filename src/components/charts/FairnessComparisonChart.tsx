@@ -23,7 +23,7 @@ export function FairnessComparisonChart({
   return (
     <figure className="space-y-4">
       <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
-        <span className="text-sm font-medium text-[var(--text-primary)]">
+        <span className="text-sm font-medium text-[var(--text-heading)]">
           Apakah Recall (True Positive Rate) seimbang antar kelompok demografi?
         </span>
         <span className="font-mono-tabular">
@@ -39,10 +39,10 @@ export function FairnessComparisonChart({
           return (
             <div
               key={`${item.attribute}-${item.group_label}`}
-              className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
+              className="panel-node grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-3"
             >
               <div className="sm:col-span-4 min-w-0">
-                <span className="block text-sm font-medium text-[var(--text-primary)] truncate">
+                <span className="block text-sm font-normal text-[var(--text-heading)] truncate">
                   {item.attribute}: {item.group_label}
                 </span>
                 <span className="block text-[11px] font-mono-tabular text-[var(--text-secondary)]">
@@ -57,13 +57,13 @@ export function FairnessComparisonChart({
                   role="img"
                   aria-label={`${item.attribute} ${item.group_label}: TPR ${formatPercent(item.true_positive_rate, 1)}`}
                 >
-                  <rect x="0" y="4" width="300" height="12" rx="3" fill="var(--bg-subtle)" />
+                  <rect x="0" y="4" width="300" height="12" rx="4" fill="var(--bg-subtle)" />
                   <rect
                     x="0"
                     y="4"
                     width={(tprPct / 100) * 300}
                     height="12"
-                    rx="3"
+                    rx="4"
                     fill={barColor}
                   />
                   <line
@@ -71,7 +71,7 @@ export function FairnessComparisonChart({
                     y1="0"
                     x2={(refPct / 100) * 300}
                     y2="20"
-                    stroke="var(--text-primary)"
+                    stroke="var(--text-heading)"
                     strokeWidth="2"
                     strokeDasharray="3 2"
                   />
@@ -80,9 +80,9 @@ export function FairnessComparisonChart({
 
               <div className="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2">
                 <span
-                  className={`font-mono-tabular text-xs font-semibold ${
+                  className={`font-mono-tabular text-xs font-medium ${
                     item.meets_threshold
-                      ? "text-[var(--text-primary)]"
+                      ? "text-[var(--text-heading)]"
                       : "text-[var(--risk-reject)]"
                   }`}
                 >

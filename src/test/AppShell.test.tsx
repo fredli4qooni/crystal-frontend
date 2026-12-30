@@ -38,7 +38,7 @@ function renderShell() {
 describe("AppShell", () => {
   beforeEach(() => {
     localStorage.clear();
-    document.documentElement.setAttribute("data-theme", "light");
+    document.documentElement.setAttribute("data-theme", "dark");
   });
 
   it("menyembunyikan menu MLOps untuk frontliner dan menampilkannya untuk admin", () => {
@@ -74,9 +74,23 @@ describe("AppShell", () => {
       screen.getByRole("button", { name: /perluas sidebar navigasi/i }),
     ).toHaveAttribute("aria-expanded", "false");
 
-    const themeBtn = screen.getByRole("button", { name: /aktifkan mode gelap/i });
+    const themeBtn = screen.getByRole("button", { name: /aktifkan mode terang/i });
     await user.click(themeBtn);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(localStorage.getItem("crystal_theme_v2")).toBe("light");
+    expect(screen.getByRole("button", { name: /aktifkan mode gelap/i })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  it("tetap memakai tema gelap sebagai bawaan walau kunci lama bernilai light", () => {
+    localStorage.setItem("crystal_theme", "light");
+    renderShell();
+
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(localStorage.getItem("crystal_theme")).toBeNull();
+    expect(localStorage.getItem("crystal_theme_v2")).toBeNull();
     expect(screen.getByRole("button", { name: /aktifkan mode terang/i })).toHaveAttribute(
       "aria-pressed",
       "true",
