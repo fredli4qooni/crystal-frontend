@@ -1,0 +1,57 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { AuthProvider } from "../context/AuthContext";
+import { ThemeProvider } from "../context/ThemeContext";
+import { LoginPage } from "../pages/LoginPage";
+
+function renderLogin() {
+  return render(
+    <ThemeProvider>
+      <AuthProvider>
+        <LoginPage />
+      </AuthProvider>
+    </ThemeProvider>,
+  );
+}
+
+describe("LoginPage", () => {
+  it("menampilkan validasi ketika email atau kata sandi kosong", async () => {
+    const user = userEvent.setup();
+    renderLogin();
+
+    await user.click(screen.getByRole("button", { name: /masuk ke sistem/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /email kerja dan kata sandi wajib diisi/i,
+    );
+  });
+
+  it("tidak menyediakan tombol quick login maupun kredensial terisi otomatis", () => {
+    renderLogin();
+
+    expect(screen.queryByText(/quick login/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/login cepat/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/email kerja/i)).toHaveValue("");
+    expect(screen.getByLabelText("Kata Sandi")).toHaveValue("");
+  });
+
+  it("menampilkan pesan galat saat login ditolak server (401)", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: "Email atau kata sandi tidak sesuai." }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    renderLogin();
+    await user.type(screen.getByLabelText(/email kerja/i), "admin@crystal.ai");
+    await user.type(screen.getByLabelText("Kata Sandi"), "salah-sandi");
+    await user.click(screen.getByRole("button", { name: /masuk ke sistem/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /email atau kata sandi tidak sesuai/i,
+    );
+    vi.restoreAllMocks();
+  });
+});
